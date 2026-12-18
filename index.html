@@ -434,7 +434,7 @@
                     class="flex flex-col items-center bg-gray-900/40 p-4 pb-2 rounded-3xl border border-gray-800 w-full max-w-md">
                     <button id="btn-draw-player"
                         class="bg-[--color-acento] text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 mb-0 font-code text-sm">
-                        SACAR CARTA
+                        INTRODUCIR CARTA INICIAL
                     </button>
 
                     <button id="btn-confirm"
@@ -596,6 +596,7 @@
                     }
                 });
                 updateCardCounter()
+                updatePlayerDrawButton()
             }
 
             clearBtn.addEventListener('click', () => {
@@ -670,23 +671,84 @@
             window.updateCardCounter = updateCardCounter;
 
             // 4. LÓGICA MODO JUGADOR
+            function updatePlayerDrawButton() {
+                const hasCards = timeline.querySelectorAll('.card:not(.pending)').length > 0;
+                btnDrawPlayer.textContent = hasCards
+                    ? "SACAR CARTA"
+                    : "INTRODUCIR CARTA INICIAL";
+            }
+
+            // Variable para saber si el modal se abrió para la carta inicial o para validar un turno
+            let isAddingInitialCard = false;
+
             btnDrawPlayer.addEventListener('click', () => {
                 if (currentPendingCard) return;
 
-                if (timeline.children.length === 0) {
-                    const firstSong = musicDatabase[Math.floor(Math.random() * musicDatabase.length)];
-                    timeline.appendChild(createCard(firstSong, true));
-                    saveGameState();
-                    updateCardCounter()
+                if (timeline.querySelectorAll('.card:not(.pending)').length === 0) {
+                    // Flujo de carta inicial: abrir modal directamente para meter el ID que diga el DJ
+                    isAddingInitialCard = true;
+                    inputGameId.value = '';
+                    modalId.classList.remove('hidden');
+                    inputGameId.focus();
                 } else {
+                    // Flujo normal: crear carta "?" para arrastrar
+                    isAddingInitialCard = false;
                     const card = createCard({}, false);
                     newCardArea.appendChild(card);
                     currentPendingCard = card;
 
-                    // INTERCAMBIO DE BOTONES
                     btnDrawPlayer.classList.add('hidden');
                     btnConfirm.classList.remove('hidden');
                 }
+            });
+
+            btnConfirmModal.addEventListener('click', () => {
+                const gameId = inputGameId.value.trim();
+                if (!gameId) return;
+
+                const songData = musicDatabase.find(s => s.id.toString() === gameId);
+
+                if (!songData) {
+                    alert("ID de juego no encontrado.");
+                    modalId.classList.add('hidden');
+                    isAddingInitialCard = false;
+                    return;
+                }
+
+                // Caso A: Es la carta inicial dictada por el DJ
+                if (isAddingInitialCard) {
+                    timeline.appendChild(createCard(songData, true));
+                    saveGameState();
+                    updateCardCounter();
+                    updatePlayerDrawButton();
+                    modalId.classList.add('hidden');
+                    isAddingInitialCard = false;
+                    return;
+                }
+
+                // Caso B: Validación normal de turno (carta ya arrastrada)
+                currentPendingCard.dataset.year = songData.year;
+                currentPendingCard.dataset.songId = songData.id;
+
+                const allCards = [...timeline.querySelectorAll('.card')];
+                const years = allCards.map(c => parseInt(c.dataset.year));
+                const isCorrect = years.every((val, i, arr) => !i || arr[i - 1] <= val);
+
+                if (isCorrect) {
+                    revealCard(currentPendingCard, songData);
+                    saveGameState();
+                    updateCardCounter();
+                    updatePlayerDrawButton();
+                    alert("✅ ¡Correcto!");
+                } else {
+                    alert(`❌ ¡Error! La canción era de ${songData.year}.`);
+                    currentPendingCard.remove();
+                }
+
+                currentPendingCard = null;
+                modalId.classList.add('hidden');
+                btnConfirm.classList.add('hidden');
+                btnDrawPlayer.classList.remove('hidden');
             });
 
             btnConfirm.addEventListener('click', () => {
@@ -701,44 +763,6 @@
                 inputGameId.focus();
             });
 
-            // Lógica de confirmación dentro del modal
-            btnConfirmModal.addEventListener('click', () => {
-                const gameId = inputGameId.value.trim();
-                if (!gameId) return;
-
-                const songData = musicDatabase.find(s => s.id.toString() === gameId);
-
-                if (!songData) {
-                    alert("ID de juego no encontrado.");
-                    modalId.classList.add('hidden');
-                    return;
-                }
-
-                // El resto de tu lógica de validación de años...
-                currentPendingCard.dataset.year = songData.year;
-                currentPendingCard.dataset.songId = songData.id;
-
-                const allCards = [...timeline.querySelectorAll('.card')];
-                const years = allCards.map(c => parseInt(c.dataset.year));
-                const isCorrect = years.every((val, i, arr) => !i || arr[i - 1] <= val);
-
-                if (isCorrect) {
-                    revealCard(currentPendingCard, songData);
-                    saveGameState();
-                    updateCardCounter()
-                    alert("✅ ¡Correcto!");
-                } else {
-                    alert(`❌ ¡Error! La canción era de ${songData.year}.`);
-                    currentPendingCard.remove();
-                }
-
-                // Reset de estado y cerrar modal
-                currentPendingCard = null;
-                modalId.classList.add('hidden');
-                btnConfirm.classList.add('hidden');
-                btnDrawPlayer.classList.remove('hidden');
-            });
-
             // Permitir que la tecla "Enter" valide el formulario dentro del modal
             inputGameId.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
@@ -750,6 +774,7 @@
 
             // Cerrar modal al cancelar
             btnCancelModal.addEventListener('click', () => {
+                isAddingInitialCard = false;
                 modalId.classList.add('hidden');
             });
 
@@ -765,6 +790,8 @@
                     const timeline = document.getElementById('timeline');
                     const newCardArea = document.getElementById('new-card-area');
                     const btnConfirm = document.getElementById('btn-confirm');
+
+                    updatePlayerDrawButton();
 
                     timeline.innerHTML = '';
                     newCardArea.innerHTML = '';
