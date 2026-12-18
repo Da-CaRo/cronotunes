@@ -100,6 +100,13 @@
             flex-shrink: 0;
             overflow: hidden;
             position: relative;
+
+            touch-action: pan-x pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+            cursor: default;
         }
 
         .card.dragging {
@@ -237,6 +244,79 @@
             .card-artist {
                 font-size: 0.45rem;
                 -webkit-line-clamp: 2;
+            }
+        }
+
+        /* Contenedor del timeline con scroll suave en móvil */
+        #timeline-scroll-wrapper {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: auto;
+            /* Importante para que el auto-scroll al arrastrar no se trabe */
+            scrollbar-width: thin;
+            scrollbar-color: var(--color-acento) rgba(30, 41, 59, 0.5);
+        }
+
+        /* La carta pendiente permite arrastre sin activar scroll en ella misma */
+        .card.pending {
+            border: 2px solid #fbbf24;
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.25);
+            touch-action: none;
+            /* CLAVE para arrastrar en móvil sin mover la página */
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+        }
+
+        .card.pending:active {
+            cursor: grabbing;
+        }
+
+        /* Clon visual flotante mientras arrastras */
+        .drag-ghost {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+            pointer-events: none;
+            transition: none !important;
+            /* ELIMINA el lag al mover el ratón */
+            will-change: transform;
+            /* Fluidez total con la GPU */
+            opacity: 0.92;
+            box-shadow: 0 18px 35px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Botones "+" entre cartas cuando hay un turno activo */
+        .drop-slot {
+            width: 34px;
+            height: 110px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            border: 2px dashed rgba(251, 191, 36, 0.45);
+            background: rgba(251, 191, 36, 0.08);
+            color: #fbbf24;
+            font-size: 1.4rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .drop-slot:hover,
+        .drop-slot.highlight {
+            background: rgba(251, 191, 36, 0.28);
+            border-color: #fbbf24;
+            transform: scale(1.06);
+        }
+
+        @media (max-width: 640px) {
+            .drop-slot {
+                width: 30px;
+                height: 96px;
             }
         }
     </style>
@@ -429,29 +509,42 @@
                 </button>
             </div>
 
-            <div id="view-player" class="hidden w-full flex flex-col items-center space-y-10">
+            <div id="view-player" class="hidden w-full flex flex-col items-center space-y-6 py-2">
+                <!-- Panel superior de turno -->
                 <div
-                    class="flex flex-col items-center bg-gray-900/40 p-4 pb-2 rounded-3xl border border-gray-800 w-full max-w-md">
+                    class="flex flex-col items-center bg-gray-900/50 p-4 rounded-3xl border border-gray-800 w-full max-w-md shadow-xl">
                     <button id="btn-draw-player"
-                        class="bg-[--color-acento] text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 mb-0 font-code text-sm">
+                        class="w-full sm:w-auto bg-[--color-acento] text-white font-bold py-3.5 px-8 rounded-full shadow-lg transition transform hover:scale-[1.02] active:scale-95 font-code text-sm uppercase">
                         INTRODUCIR CARTA INICIAL
                     </button>
 
                     <button id="btn-confirm"
-                        class="hidden bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all animate-pulse text-sm">
+                        class="hidden w-full sm:w-auto bg-green-600 hover:bg-green-500 text-white font-bold py-3.5 px-8 rounded-full shadow-lg transition-all animate-pulse text-sm uppercase">
                         CONFIRMAR POSICIÓN ✅
                     </button>
 
-                    <div id="new-card-area" class="h-44 w-full flex flex-col items-center justify-center"></div>
-                </div>
-                <div class="w-full overflow-x-auto pb-8">
-                    <div id="timeline"
-                        class="flex justify-center items-center gap-3 min-h-[150px] p-4 rounded-2xl border-2 border-dashed border-gray-700 bg-gray-900/20 min-w-max touch-pan-x">
+                    <p id="player-hint" class="hidden text-xs text-tarjeta text-center mt-2 font-mono">
+                        Arrastra la carta <span class="text-amber-400">?</span> o pulsa un hueco <span
+                            class="text-amber-400">+</span>
+                    </p>
+
+                    <div id="new-card-area" class="h-36 sm:h-40 w-full flex flex-col items-center justify-center mt-2">
                     </div>
                 </div>
-                <button id="btn-back-player" onclick="switchMode('selection')"
-                    class="text-texto-gris hover:text-white text-sm font-mono underline decoration-acento">← Volver al
-                    menú</button>
+
+                <!-- Línea de tiempo con scroll horizontal cómodo -->
+                <div class="w-full">
+                    <div id="timeline-scroll-wrapper" class="w-full pb-4 px-2">
+                        <div id="timeline"
+                            class="flex items-center justify-center gap-2 min-h-[160px] p-4 rounded-2xl border-2 border-dashed border-gray-700 bg-gray-900/20 min-w-max mx-auto">
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btn-back-player"
+                    class="text-tarjeta hover:text-white text-sm font-mono underline decoration-acento pt-2">
+                    ← Volver al menú
+                </button>
             </div>
 
         </div>
@@ -624,6 +717,7 @@
                 card.className = 'card shadow-xl';
                 card.dataset.year = song.year;
                 card.dataset.songId = song.id;
+                card.draggable = false;
 
                 if (isRevealed) {
                     revealCard(card, song);
@@ -697,6 +791,9 @@
                     newCardArea.appendChild(card);
                     currentPendingCard = card;
 
+                    renderDropSlots();
+                    if (playerHint) playerHint.classList.remove('hidden');
+
                     btnDrawPlayer.classList.add('hidden');
                     btnConfirm.classList.remove('hidden');
                 }
@@ -744,6 +841,9 @@
                     alert(`❌ ¡Error! La canción era de ${songData.year}.`);
                     currentPendingCard.remove();
                 }
+
+                removeDropSlots();
+                if (playerHint) playerHint.classList.add('hidden');
 
                 currentPendingCard = null;
                 modalId.classList.add('hidden');
@@ -794,6 +894,10 @@
                     updatePlayerDrawButton();
 
                     timeline.innerHTML = '';
+
+                    removeDropSlots();
+                    if (playerHint) playerHint.classList.add('hidden');
+
                     newCardArea.innerHTML = '';
 
                     // 4. Resetear variables de estado
@@ -1080,37 +1184,179 @@
 
 
             // 6. DRAG & DROP Y CARGA INICIAL
-            timeline.addEventListener('dragover', e => {
-                e.preventDefault();
-                const dragging = document.querySelector('.dragging');
-                if (!dragging) return;
+            const timelineScrollWrapper = document.getElementById('timeline-scroll-wrapper');
+            const playerHint = document.getElementById('player-hint');
 
-                // AUTO-SCROLL: Si arrastramos cerca de los bordes del timeline, que se mueva solo
-                const scrollThreshold = 100;
-                const scrollSpeed = 2;
-                const rect = timeline.parentElement.getBoundingClientRect();
+            // Variables para Pointer Events y auto-scroll
+            let isDraggingPointer = false;
+            let dragGhost = null;
+            let autoScrollInterval = null;
+            let pointerClientX = 0;
 
-                if (e.clientX > rect.right - scrollThreshold) {
-                    timeline.parentElement.scrollLeft += scrollSpeed;
-                } else if (e.clientX < rect.left + scrollThreshold) {
-                    timeline.parentElement.scrollLeft -= scrollSpeed;
+            // Elimina todos los huecos "+" del timeline
+            function removeDropSlots() {
+                timeline.querySelectorAll('.drop-slot').forEach(el => el.remove());
+            }
+
+            // Crea los huecos "+" antes, entre y después de cada carta revelada
+            function renderDropSlots() {
+                removeDropSlots();
+                if (!currentPendingCard) return;
+
+                const revealedCards = [...timeline.querySelectorAll('.card:not(.pending)')];
+                if (revealedCards.length === 0) return;
+
+                const createSlot = (beforeCard) => {
+                    const slot = document.createElement('button');
+                    slot.type = 'button';
+                    slot.className = 'drop-slot';
+                    slot.title = 'Colocar aquí';
+                    slot.textContent = '+';
+                    slot.addEventListener('click', () => {
+                        if (!currentPendingCard) return;
+                        placePendingCard(beforeCard);
+                    });
+                    return slot;
+                };
+
+                // Insertar un "+" antes de cada carta revelada, EXCEPTO si justo ahí ya está la carta pendiente
+                revealedCards.forEach(card => {
+                    if (card.previousElementSibling !== currentPendingCard) {
+                        timeline.insertBefore(createSlot(card), card);
+                    }
+                });
+
+                // Y un "+" al final, EXCEPTO si la carta pendiente ya está la última
+                if (timeline.lastElementChild !== currentPendingCard) {
+                    timeline.appendChild(createSlot(null));
                 }
+            }
 
-                const draggableElements = [...timeline.querySelectorAll('.card:not(.dragging)')];
-                const afterElement = draggableElements.reduce((closest, child) => {
-                    const box = child.getBoundingClientRect();
-                    const offset = e.clientX - box.left - box.width / 2;
-                    if (offset < 0 && offset > closest.offset) return { offset, element: child };
-                    return closest;
-                }, { offset: Number.NEGATIVE_INFINITY }).element;
+            // Coloca la carta pendiente en la posición elegida y limpia los "+"
+            function placePendingCard(beforeCard) {
+                if (!currentPendingCard) return;
+                if (beforeCard) {
+                    timeline.insertBefore(currentPendingCard, beforeCard);
+                } else {
+                    timeline.appendChild(currentPendingCard);
+                }
+                removeDropSlots();
+                if (playerHint) {
+                    playerHint.textContent = "Pulsa Confirmar o arrastra de nuevo para ajustar";
+                }
+                // Vuelve a mostrar los "+" si el usuario vuelve a arrastrarla
+                renderDropSlots();
+                // Desplaza suavemente para ver la carta colocada
+                currentPendingCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
 
-                if (!afterElement) timeline.appendChild(dragging);
-                else timeline.insertBefore(dragging, afterElement);
-            });
+            // Encuentra el hueco "+" o carta más cercana a la coordenada X del dedo/ratón
+            function getInsertTarget(clientX) {
+                const cards = [...timeline.querySelectorAll('.card:not(.pending)')];
+                for (const card of cards) {
+                    const rect = card.getBoundingClientRect();
+                    const center = rect.left + rect.width / 2;
+                    if (clientX < center) return card;
+                }
+                return null; // Final de la línea
+            }
 
-            timeline.addEventListener('drop', () => {
-                setTimeout(saveGameState, 50);
-            });
+            // Auto-scroll continuo mientras el dedo/ratón está cerca de los bordes
+            function startAutoScroll() {
+                stopAutoScroll();
+                autoScrollInterval = setInterval(() => {
+                    if (!isDraggingPointer) return;
+                    const rect = timelineScrollWrapper.getBoundingClientRect();
+                    const edge = 70; // píxeles sensibles desde el borde
+                    const speed = 10;
+
+                    if (pointerClientX < rect.left + edge) {
+                        timelineScrollWrapper.scrollLeft -= speed;
+                    } else if (pointerClientX > rect.right - edge) {
+                        timelineScrollWrapper.scrollLeft += speed;
+                    }
+                }, 16);
+            }
+
+            function stopAutoScroll() {
+                if (autoScrollInterval) {
+                    clearInterval(autoScrollInterval);
+                    autoScrollInterval = null;
+                }
+            }
+
+            // Actualiza createCard para usar Pointer Events en vez de draggable HTML5
+            function createCard(song, isRevealed) {
+                const card = document.createElement('div');
+                card.className = 'card shadow-xl';
+                card.dataset.year = song.year;
+                card.dataset.songId = song.id;
+
+                if (isRevealed) {
+                    revealCard(card, song);
+                } else {
+                    card.innerHTML = `<span class="card-unknown">?</span>`;
+                    card.classList.add('pending');
+                    card.draggable = false; // Desactivamos el drag nativo
+
+                    card.addEventListener('pointerdown', (e) => {
+                        if (e.button !== 0 && e.pointerType === 'mouse') return;
+                        isDraggingPointer = true;
+                        pointerClientX = e.clientX;
+                        card.setPointerCapture(e.pointerId);
+                        card.classList.add('dragging');
+
+                        // Creamos un clon visual flotante que sigue el dedo/ratón
+                        dragGhost = card.cloneNode(true);
+                        dragGhost.classList.add('drag-ghost');
+                        dragGhost.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%) scale(1.06) rotate(2deg)`;
+                        document.body.appendChild(dragGhost);
+
+                        renderDropSlots();
+                        startAutoScroll();
+                    });
+
+                    card.addEventListener('pointermove', (e) => {
+                        if (!isDraggingPointer || !dragGhost) return;
+                        pointerClientX = e.clientX;
+                        dragGhost.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%) scale(1.06) rotate(2deg)`;
+
+                        // Resaltar visualmente el hueco donde caería
+                        const target = getInsertTarget(e.clientX);
+                        timeline.querySelectorAll('.drop-slot').forEach(slot => slot.classList.remove('highlight'));
+                        if (target && target.previousElementSibling?.classList.contains('drop-slot')) {
+                            target.previousElementSibling.classList.add('highlight');
+                        } else if (!target) {
+                            const slots = timeline.querySelectorAll('.drop-slot');
+                            if (slots.length) slots[slots.length - 1].classList.add('highlight');
+                        }
+                    });
+
+                    const endDrag = (e) => {
+                        if (!isDraggingPointer) return;
+                        isDraggingPointer = false;
+                        stopAutoScroll();
+                        card.classList.remove('dragging');
+                        if (dragGhost) {
+                            dragGhost.remove();
+                            dragGhost = null;
+                        }
+
+                        // Comprobamos si se soltó sobre la zona del timeline
+                        const rect = timelineScrollWrapper.getBoundingClientRect();
+                        const droppedInTimeline = e.clientY >= rect.top - 40 && e.clientY <= rect.bottom + 40;
+
+                        if (droppedInTimeline) {
+                            const target = getInsertTarget(e.clientX);
+                            placePendingCard(target);
+                        }
+                    };
+
+                    card.addEventListener('pointerup', endDrag);
+                    card.addEventListener('pointercancel', endDrag);
+                }
+                return card;
+            }
 
             // EJECUCIÓN INICIAL
             loadGameState();
