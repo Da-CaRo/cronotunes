@@ -354,6 +354,14 @@
 
                             <p class="text-tarjeta text-base">
                             <div class="flex flex-col space-y-2 mb-4">
+                                <div class="flex flex-col space-y-1 mb-4 pb-3 border-b border-gray-700/60">
+                                    <div class="flex justify-between items-center text-xs font-mono">
+                                        <label for="max-per-year-slider" class="opacity-70">Máx. por año</label>
+                                        <span id="max-per-year-label" class="text-acento font-bold">Sin límite</span>
+                                    </div>
+                                    <input type="range" id="max-per-year-slider" min="0" max="5" step="1" value="0"
+                                        class="w-full accent-[#b83fc0] cursor-pointer">
+                                </div>
                                 <div id="playlist-chips" class="flex flex-wrap gap-2">
                                     <button data-value="original" class="chip active">Original</button>
                                     <button data-value="bingo" class="chip">Expansion</button>
@@ -893,11 +901,35 @@
             // Actualización inicial
             updateAvailableSongsCount();
 
+            // C) LÍMITE DE CANCIONES POR AÑO
+            const maxPerYearSlider = document.getElementById('max-per-year-slider');
+            const maxPerYearLabel = document.getElementById('max-per-year-label');
+
+            let maxPerYear = parseInt(localStorage.getItem('cronotunes_dj_max_per_year'));
+            if (isNaN(maxPerYear)) maxPerYear = 0;
+
+            maxPerYearSlider.value = maxPerYear;
+
+            function updateMaxPerYearUI() {
+                maxPerYearLabel.textContent = maxPerYear === 0
+                    ? 'Sin límite'
+                    : `Máx. ${maxPerYear}`;
+            }
+
+            maxPerYearSlider.addEventListener('input', () => {
+                maxPerYear = parseInt(maxPerYearSlider.value);
+                localStorage.setItem('cronotunes_dj_max_per_year', maxPerYear);
+                updateMaxPerYearUI();
+            });
+
+            updateMaxPerYearUI();
+
             btnDrawDj.addEventListener('click', () => {
                 // 1. Obtener la lista de IDs ya usados del localStorage
                 let usedIds = JSON.parse(localStorage.getItem('cronotunes_used_songs')) || [];
+                let usedYears = JSON.parse(localStorage.getItem('cronotunes_used_years')) || {};
 
-                // 1. FILTRAR POR PLAYLIST y AÑO PRIMERO
+                // 2. Filtrar el pool por época y playlists activas
                 let pool = musicDatabase.filter(song => {
                     // Si la canción no tiene playlists definidas, no entra en el bombo
                     if (!song.playlists) return false;
@@ -917,33 +949,54 @@
                     return songPlaylists.some(p => selectedPlaylists.includes(p));
                 });
 
-                // 2. Filtrar la base de datos para obtener SOLO las que no se han usado
-                const availableSongs = pool.filter(song => !usedIds.includes(song.id));
+                // 3. Filtrar las que NO se han usado
+                let availableSongs = pool.filter(song => !usedIds.includes(song.id));
 
-                // 3. Si no quedan canciones, avisar y resetear
+                // 4. Si hay límite por año (maxPerYear > 0), descartar las que ya lo superaron
+                //    (sin marcarlas como usadas)
+                if (maxPerYear > 0) {
+                    availableSongs = availableSongs.filter(song => {
+                        const count = usedYears[song.year] || 0;
+                        return count < maxPerYear;
+                    });
+                }
+
+                // 5. Si no quedan canciones válidas, avisar y reiniciar solo esta selección
                 if (availableSongs.length === 0) {
-                    alert(`¡Se han terminado las canciones de la playlist: ${selectedPlaylists} Reiniciando historial de esta lista...`);
+                    const reason = maxPerYear > 0
+                        ? `o todos sus años han alcanzado el límite de ${maxPerYear}`
+                        : '';
+                    alert(`¡Se han terminado las canciones disponibles para ${selectedPlaylists.join(', ')} ${reason}! Reiniciando historial...`);
 
-                    // Limpiamos solo los IDs que pertenecen a esta playlist para no borrar el historial de otras
                     const poolIds = pool.map(s => s.id);
                     usedIds = usedIds.filter(id => !poolIds.includes(id));
 
-                    localStorage.setItem('cronotunes_used_songs', JSON.stringify(usedIds));
+                    // Restamos de usedYears las canciones de este pool que se están reiniciando
+                    pool.forEach(s => {
+                        if (usedYears[s.year]) {
+                            usedYears[s.year] = Math.max(0, usedYears[s.year] - 1);
+                            if (usedYears[s.year] === 0) delete usedYears[s.year];
+                        }
+                    });
 
-                    // Ahora las disponibles son todas las de la playlist seleccionada
+                    localStorage.setItem('cronotunes_used_songs', JSON.stringify(usedIds));
+                    localStorage.setItem('cronotunes_used_years', JSON.stringify(usedYears));
+
                     availableSongs = pool;
                 }
 
-                // 4. Elegir una canción aleatoria de las DISPONIBLES
+                // 6. Elegir canción aleatoria de las que SÍ cumplen el límite
                 const randomSong = availableSongs[Math.floor(Math.random() * availableSongs.length)];
-
                 console.log(randomSong)
 
-                // 5. REGISTRAR EL ID: Guardamos el ID de la canción que acabamos de elegir
+                // 7. Guardar ID usado y sumar +1 al contador de su año
                 usedIds.push(randomSong.id);
-                localStorage.setItem('cronotunes_used_songs', JSON.stringify(usedIds));
+                usedYears[randomSong.year] = (usedYears[randomSong.year] || 0) + 1;
 
-                // 6. ACTUALIZAR LA INTERFAZ
+                localStorage.setItem('cronotunes_used_songs', JSON.stringify(usedIds));
+                localStorage.setItem('cronotunes_used_years', JSON.stringify(usedYears));
+
+                // 8. Actualizar interfaz
                 // Mostramos el ID de juego (ej: "A1")
                 displayIdDj.textContent = randomSong.id;
                 displayYearDj.textContent = randomSong.year;
