@@ -100,6 +100,13 @@
             flex-shrink: 0;
             overflow: hidden;
             position: relative;
+
+            touch-action: pan-x pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+            cursor: default;
         }
 
         .card.dragging {
@@ -222,48 +229,6 @@
             box-shadow: 0 0 10px rgba(184, 63, 192, 0.4);
         }
 
-        /* Estilos para el Slider Dual */
-        .range-slider {
-            position: absolute;
-            width: 100%;
-            height: 0;
-            outline: none;
-            background: none;
-            -webkit-appearance: none;
-            pointer-events: none;
-            /* Permite hacer clic a través del fondo */
-            z-index: 10;
-        }
-
-        /* Permitir interactuar únicamente con los tiradores (bolas) */
-        .range-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: var(--color-acento);
-            cursor: pointer;
-            pointer-events: auto;
-            /* Activa el arrastre solo en la bola */
-            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
-            transition: transform 0.1s ease;
-        }
-
-        .range-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-        }
-
-        .range-slider::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            border: none;
-            border-radius: 50%;
-            background: var(--color-acento);
-            cursor: pointer;
-            pointer-events: auto;
-            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
-        }
-
         /* Reducimos el tamaño en móviles para que quepan más en pantalla */
         @media (max-width: 640px) {
             .card {
@@ -279,6 +244,79 @@
             .card-artist {
                 font-size: 0.45rem;
                 -webkit-line-clamp: 2;
+            }
+        }
+
+        /* Contenedor del timeline con scroll suave en móvil */
+        #timeline-scroll-wrapper {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: auto;
+            /* Importante para que el auto-scroll al arrastrar no se trabe */
+            scrollbar-width: thin;
+            scrollbar-color: var(--color-acento) rgba(30, 41, 59, 0.5);
+        }
+
+        /* La carta pendiente permite arrastre sin activar scroll en ella misma */
+        .card.pending {
+            border: 2px solid #fbbf24;
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.25);
+            touch-action: none;
+            /* CLAVE para arrastrar en móvil sin mover la página */
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+        }
+
+        .card.pending:active {
+            cursor: grabbing;
+        }
+
+        /* Clon visual flotante mientras arrastras */
+        .drag-ghost {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+            pointer-events: none;
+            transition: none !important;
+            /* ELIMINA el lag al mover el ratón */
+            will-change: transform;
+            /* Fluidez total con la GPU */
+            opacity: 0.92;
+            box-shadow: 0 18px 35px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Botones "+" entre cartas cuando hay un turno activo */
+        .drop-slot {
+            width: 34px;
+            height: 110px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            border: 2px dashed rgba(251, 191, 36, 0.45);
+            background: rgba(251, 191, 36, 0.08);
+            color: #fbbf24;
+            font-size: 1.4rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .drop-slot:hover,
+        .drop-slot.highlight {
+            background: rgba(251, 191, 36, 0.28);
+            border-color: #fbbf24;
+            transform: scale(1.06);
+        }
+
+        @media (max-width: 640px) {
+            .drop-slot {
+                width: 30px;
+                height: 96px;
             }
         }
     </style>
@@ -359,6 +397,29 @@
                                     Empezar
                                 </button>
                             </div>
+
+                            <!-- Selector de Generaciones -->
+                            <div class="flex flex-col space-y-2 mb-4">
+                                <div class="flex justify-between items-center text-xs font-mono">
+                                    <p class="text-s mt-1 mb-1 opacity-70 font-mono">Época</p>
+                                    <span class="text-texto-gris font-normal">(<span id="song-count-label"
+                                            class="text-white font-bold">0</span> canciones)</span>
+                                </div>
+                                <div id="era-chips" class="flex flex-col gap-2">
+                                    <button data-era="vinilo"
+                                        class="chip active w-full flex items-center justify-center text-center">
+                                        Clásicos en Vinilo (&le;1984)
+                                    </button>
+                                    <button data-era="cd"
+                                        class="chip active w-full flex items-center justify-center text-center">
+                                        Éxitos en Casete y CD (1985-2004)
+                                    </button>
+                                    <button data-era="streaming"
+                                        class="chip active w-full flex items-center justify-center text-center">
+                                        Canciones en Streaming (2005+)
+                                    </button>
+                                </div>
+                            </div>
                             </p>
                         </div>
                     </div>
@@ -373,6 +434,14 @@
 
                             <p class="text-tarjeta text-base">
                             <div class="flex flex-col space-y-2 mb-4">
+                                <div class="flex flex-col space-y-1 mb-4 pb-3 border-b border-gray-700/60">
+                                    <div class="flex justify-between items-center text-xs font-mono">
+                                        <label for="max-per-year-slider" class="opacity-70">Máx. por año</label>
+                                        <span id="max-per-year-label" class="text-acento font-bold">Sin límite</span>
+                                    </div>
+                                    <input type="range" id="max-per-year-slider" min="0" max="5" step="1" value="0"
+                                        class="w-full accent-[#b83fc0] cursor-pointer">
+                                </div>
                                 <div id="playlist-chips" class="flex flex-wrap gap-2">
                                     <button data-value="original" class="chip active">Original</button>
                                     <button data-value="bingo" class="chip">Expansion</button>
@@ -384,39 +453,10 @@
                                     <button data-value="spotify_spain" class="chip">Spotify Spain</button>
                                     <button data-value="batalla" class="chip">Batalla entre Generaciones</button>
                                 </div>
-
                             </div>
                             </p>
-
-                            <!-- Selector de Rango Dual con Un Solo Rail -->
-                            <div class="flex flex-col space-y-2 mb-4">
-                                <div class="flex justify-between items-center text-xs font-mono">
-                                    <p class="text-s mt-1 mb-1 opacity-70 font-mono">Periodo</p>
-                                    <span class="text-acento font-bold"><span id="year-min-label">1950</span> - <span
-                                            id="year-max-label">2026</span></span>
-                                    <span class="text-texto-gris font-normal ml-1">(<span id="song-count-label"
-                                            class="text-white font-bold">0</span> canciones)</span>
-                                </div>
-
-                                <!-- Contenedor del Doble Slider superpuesto -->
-                                <div class="relative w-full h-8 flex items-center justify-center">
-                                    <!-- Pista/Barra visual de fondo -->
-                                    <div class="absolute w-full h-2 bg-gray-700 rounded-lg pointer-events-none"></div>
-                                    <!-- Rango activo destacado en color acento -->
-                                    <div id="slider-range-fill"
-                                        class="absolute h-2 bg-[--color-acento] rounded-lg pointer-events-none"></div>
-
-                                    <!-- Tirador Mínimo -->
-                                    <input type="range" id="slider-year-min" class="range-slider">
-                                    <!-- Tirador Máximo -->
-                                    <input type="range" id="slider-year-max" class="range-slider">
-                                </div>
-                            </div>
-
                         </div>
-
                     </div>
-
                 </div>
             </div>
         </div>
@@ -424,67 +464,87 @@
     <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
 
         <div id="game-layout" class="flex flex-col lg:flex-row lg:space-x-8 ">
-            <div id="view-dj" class="hidden w-full max-w-2xl flex flex-col items-center space-y-6 md:space-y-12">
-                <div class="flex flex-wrap items-center justify-center gap-4 mb-6 md:mb-8">
-
-                    <div class="flex gap-4 w-full justify-center md:w-auto">
-                        <div
-                            class="bg-tarjeta border-2 border-acento/50 px-4 rounded-xl min-w-[110px] h-16 shadow-[0_0_15px_rgba(184,63,192,0.2)] flex flex-col items-center justify-center">
-                            <span class="text-[10px] uppercase text-texto-gris mb-1">ID:</span>
-                            <span id="display-id-dj"
-                                class="text-2xl font-black text-acento leading-none font-mono">--</span>
-                        </div>
-                        <div
-                            class="bg-tarjeta border-2 border-acento/50 px-4 rounded-xl min-w-[110px] h-16 shadow-[0_0_15px_rgba(184,63,192,0.2)] flex flex-col items-center justify-center">
-                            <span class="text-[10px] uppercase text-texto-gris mb-1">Año:</span>
-                            <span id="display-year-dj"
-                                class="text-2xl font-black text-acento leading-none font-mono">--</span>
-                        </div>
+            <div id="view-dj" class="hidden w-full max-w-2xl mx-auto flex flex-col items-center space-y-6 py-4">
+                <!-- 1. Tarjeta superior: ID y Año destacados -->
+                <div class="grid grid-cols-2 gap-4 w-full max-w-sm">
+                    <div
+                        class="bg-tarjeta border-2 border-acento/50 p-3 rounded-2xl shadow-[0_0_15px_rgba(184,63,192,0.15)] flex flex-col items-center justify-center">
+                        <span class="text-[11px] uppercase tracking-wider text-tarjeta mb-1">ID de Carta</span>
+                        <span id="display-id-dj"
+                            class="text-3xl font-black text-acento leading-none font-mono">--</span>
                     </div>
+                    <div
+                        class="bg-tarjeta border-2 border-acento/50 p-3 rounded-2xl shadow-[0_0_15px_rgba(184,63,192,0.15)] flex flex-col items-center justify-center">
+                        <span class="text-[11px] uppercase tracking-wider text-tarjeta mb-1">Año</span>
+                        <span id="display-year-dj"
+                            class="text-3xl font-black text-acento leading-none font-mono">--</span>
+                    </div>
+                </div>
+
+                <!-- 2. Controles de navegación (SIEMPRE en la misma posición) -->
+                <div class="flex items-center gap-3 w-full">
+                    <button id="btn-prev-dj" disabled
+                        class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-4 px-5 h-16 rounded-2xl border border-gray-700 transition-all font-code text-sm disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center shrink-0"
+                        title="Canción anterior">
+                        ⏮️ Anterior
+                    </button>
 
                     <button id="btn-draw-dj"
-                        class="w-full md:w-auto bg-[--color-acento] text-white font-bold py-5 px-8 h-16 rounded-2xl shadow-xl hover:opacity-90 transition-all font-code text-lg uppercase">
-                        🎵 LANZAR HIT ALEATORIO
+                        class="flex-1 bg-[--color-acento] text-white font-bold py-4 px-6 h-16 rounded-2xl shadow-xl hover:opacity-90 active:scale-[0.99] transition-all font-code text-base md:text-lg uppercase">
+                        🎵 Lanzar Hit Aleatorio
                     </button>
                 </div>
 
-
-
-
+                <!-- 3. Reproductor de Spotify debajo -->
                 <div id="player-wrapper-dj"
                     class="w-full opacity-0 transform translate-y-4 transition-all duration-500">
-                    <div class="bg-tarjeta p-1 rounded-[20px] shadow-2xl border border-white/5" id="spotify-player-dj">
+                    <div class="bg-tarjeta p-1.5 rounded-[22px] shadow-2xl border border-gray-700/60"
+                        id="spotify-player-dj">
                     </div>
                 </div>
+
                 <button onclick="switchMode('selection')"
-                    class="text-texto-gris hover:text-white text-sm font-mono mt-8 underline decoration-acento">← Volver
-                    al
-                    menú</button>
+                    class="text-tarjeta hover:text-white text-sm font-mono pt-4 underline decoration-acento">
+                    ← Volver al menú
+                </button>
             </div>
 
-            <div id="view-player" class="hidden w-full flex flex-col items-center space-y-10">
+            <div id="view-player" class="hidden w-full flex flex-col items-center space-y-6 py-2">
+                <!-- Panel superior de turno -->
                 <div
-                    class="flex flex-col items-center bg-gray-900/40 p-4 pb-2 rounded-3xl border border-gray-800 w-full max-w-md">
+                    class="flex flex-col items-center bg-gray-900/50 p-4 rounded-3xl border border-gray-800 w-full max-w-md shadow-xl">
                     <button id="btn-draw-player"
-                        class="bg-[--color-acento] text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 mb-0 font-code text-sm">
-                        SACAR CARTA
+                        class="w-full sm:w-auto bg-[--color-acento] text-white font-bold py-3.5 px-8 rounded-full shadow-lg transition transform hover:scale-[1.02] active:scale-95 font-code text-sm uppercase">
+                        INTRODUCIR CARTA INICIAL
                     </button>
 
                     <button id="btn-confirm"
-                        class="hidden bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all animate-pulse text-sm">
+                        class="hidden w-full sm:w-auto bg-green-600 hover:bg-green-500 text-white font-bold py-3.5 px-8 rounded-full shadow-lg transition-all animate-pulse text-sm uppercase">
                         CONFIRMAR POSICIÓN ✅
                     </button>
 
-                    <div id="new-card-area" class="h-44 w-full flex flex-col items-center justify-center"></div>
-                </div>
-                <div class="w-full overflow-x-auto pb-8">
-                    <div id="timeline"
-                        class="flex justify-center items-center gap-3 min-h-[150px] p-4 rounded-2xl border-2 border-dashed border-gray-700 bg-gray-900/20 min-w-max touch-pan-x">
+                    <p id="player-hint" class="hidden text-xs text-tarjeta text-center mt-2 font-mono">
+                        Arrastra la carta <span class="text-amber-400">?</span> o pulsa un hueco <span
+                            class="text-amber-400">+</span>
+                    </p>
+
+                    <div id="new-card-area" class="h-36 sm:h-40 w-full flex flex-col items-center justify-center mt-2">
                     </div>
                 </div>
-                <button id="btn-back-player" onclick="switchMode('selection')"
-                    class="text-texto-gris hover:text-white text-sm font-mono underline decoration-acento">← Volver al
-                    menú</button>
+
+                <!-- Línea de tiempo con scroll horizontal cómodo -->
+                <div class="w-full">
+                    <div id="timeline-scroll-wrapper" class="w-full pb-4 px-2">
+                        <div id="timeline"
+                            class="flex items-center justify-center gap-2 min-h-[160px] p-4 rounded-2xl border-2 border-dashed border-gray-700 bg-gray-900/20 min-w-max mx-auto">
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btn-back-player"
+                    class="text-tarjeta hover:text-white text-sm font-mono underline decoration-acento pt-2">
+                    ← Volver al menú
+                </button>
             </div>
 
         </div>
@@ -588,6 +648,7 @@
             const newCardArea = document.getElementById('new-card-area');
             const btnConfirm = document.getElementById('btn-confirm');
             const btnDrawPlayer = document.getElementById('btn-draw-player');
+            const btnPrevDj = document.getElementById('btn-prev-dj');
             const btnDrawDj = document.getElementById('btn-draw-dj');
             const displayIdDj = document.getElementById('display-id-dj');
             const displayYearDj = document.getElementById('display-year-dj');
@@ -628,6 +689,7 @@
                     }
                 });
                 updateCardCounter()
+                updatePlayerDrawButton()
             }
 
             clearBtn.addEventListener('click', () => {
@@ -655,6 +717,7 @@
                 card.className = 'card shadow-xl';
                 card.dataset.year = song.year;
                 card.dataset.songId = song.id;
+                card.draggable = false;
 
                 if (isRevealed) {
                     revealCard(card, song);
@@ -702,23 +765,90 @@
             window.updateCardCounter = updateCardCounter;
 
             // 4. LÓGICA MODO JUGADOR
+            function updatePlayerDrawButton() {
+                const hasCards = timeline.querySelectorAll('.card:not(.pending)').length > 0;
+                btnDrawPlayer.textContent = hasCards
+                    ? "SACAR CARTA"
+                    : "INTRODUCIR CARTA INICIAL";
+            }
+
+            // Variable para saber si el modal se abrió para la carta inicial o para validar un turno
+            let isAddingInitialCard = false;
+
             btnDrawPlayer.addEventListener('click', () => {
                 if (currentPendingCard) return;
 
-                if (timeline.children.length === 0) {
-                    const firstSong = musicDatabase[Math.floor(Math.random() * musicDatabase.length)];
-                    timeline.appendChild(createCard(firstSong, true));
-                    saveGameState();
-                    updateCardCounter()
+                if (timeline.querySelectorAll('.card:not(.pending)').length === 0) {
+                    // Flujo de carta inicial: abrir modal directamente para meter el ID que diga el DJ
+                    isAddingInitialCard = true;
+                    inputGameId.value = '';
+                    modalId.classList.remove('hidden');
+                    inputGameId.focus();
                 } else {
+                    // Flujo normal: crear carta "?" para arrastrar
+                    isAddingInitialCard = false;
                     const card = createCard({}, false);
                     newCardArea.appendChild(card);
                     currentPendingCard = card;
 
-                    // INTERCAMBIO DE BOTONES
+                    renderDropSlots();
+                    if (playerHint) playerHint.classList.remove('hidden');
+
                     btnDrawPlayer.classList.add('hidden');
                     btnConfirm.classList.remove('hidden');
                 }
+            });
+
+            btnConfirmModal.addEventListener('click', () => {
+                const gameId = inputGameId.value.trim();
+                if (!gameId) return;
+
+                const songData = musicDatabase.find(s => s.id.toString() === gameId);
+
+                if (!songData) {
+                    alert("ID de juego no encontrado.");
+                    modalId.classList.add('hidden');
+                    isAddingInitialCard = false;
+                    return;
+                }
+
+                // Caso A: Es la carta inicial dictada por el DJ
+                if (isAddingInitialCard) {
+                    timeline.appendChild(createCard(songData, true));
+                    saveGameState();
+                    updateCardCounter();
+                    updatePlayerDrawButton();
+                    modalId.classList.add('hidden');
+                    isAddingInitialCard = false;
+                    return;
+                }
+
+                // Caso B: Validación normal de turno (carta ya arrastrada)
+                currentPendingCard.dataset.year = songData.year;
+                currentPendingCard.dataset.songId = songData.id;
+
+                const allCards = [...timeline.querySelectorAll('.card')];
+                const years = allCards.map(c => parseInt(c.dataset.year));
+                const isCorrect = years.every((val, i, arr) => !i || arr[i - 1] <= val);
+
+                if (isCorrect) {
+                    revealCard(currentPendingCard, songData);
+                    saveGameState();
+                    updateCardCounter();
+                    updatePlayerDrawButton();
+                    alert("✅ ¡Correcto!");
+                } else {
+                    alert(`❌ ¡Error! La canción era de ${songData.year}.`);
+                    currentPendingCard.remove();
+                }
+
+                removeDropSlots();
+                if (playerHint) playerHint.classList.add('hidden');
+
+                currentPendingCard = null;
+                modalId.classList.add('hidden');
+                btnConfirm.classList.add('hidden');
+                btnDrawPlayer.classList.remove('hidden');
             });
 
             btnConfirm.addEventListener('click', () => {
@@ -733,44 +863,6 @@
                 inputGameId.focus();
             });
 
-            // Lógica de confirmación dentro del modal
-            btnConfirmModal.addEventListener('click', () => {
-                const gameId = inputGameId.value.trim();
-                if (!gameId) return;
-
-                const songData = musicDatabase.find(s => s.id.toString() === gameId);
-
-                if (!songData) {
-                    alert("ID de juego no encontrado.");
-                    modalId.classList.add('hidden');
-                    return;
-                }
-
-                // El resto de tu lógica de validación de años...
-                currentPendingCard.dataset.year = songData.year;
-                currentPendingCard.dataset.songId = songData.id;
-
-                const allCards = [...timeline.querySelectorAll('.card')];
-                const years = allCards.map(c => parseInt(c.dataset.year));
-                const isCorrect = years.every((val, i, arr) => !i || arr[i - 1] <= val);
-
-                if (isCorrect) {
-                    revealCard(currentPendingCard, songData);
-                    saveGameState();
-                    updateCardCounter()
-                    alert("✅ ¡Correcto!");
-                } else {
-                    alert(`❌ ¡Error! La canción era de ${songData.year}.`);
-                    currentPendingCard.remove();
-                }
-
-                // Reset de estado y cerrar modal
-                currentPendingCard = null;
-                modalId.classList.add('hidden');
-                btnConfirm.classList.add('hidden');
-                btnDrawPlayer.classList.remove('hidden');
-            });
-
             // Permitir que la tecla "Enter" valide el formulario dentro del modal
             inputGameId.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
@@ -782,6 +874,7 @@
 
             // Cerrar modal al cancelar
             btnCancelModal.addEventListener('click', () => {
+                isAddingInitialCard = false;
                 modalId.classList.add('hidden');
             });
 
@@ -798,7 +891,13 @@
                     const newCardArea = document.getElementById('new-card-area');
                     const btnConfirm = document.getElementById('btn-confirm');
 
+                    updatePlayerDrawButton();
+
                     timeline.innerHTML = '';
+
+                    removeDropSlots();
+                    if (playerHint) playerHint.classList.add('hidden');
+
                     newCardArea.innerHTML = '';
 
                     // 4. Resetear variables de estado
@@ -843,14 +942,8 @@
             function updateAvailableSongsCount() {
                 const matchingSongs = musicDatabase.filter(song => {
                     if (!song.playlists) return false;
+                    if (!isSongInSelectedEras(song.year)) return false;
 
-                    // 1. Filtrar por Año
-                    const songYear = parseInt(song.year);
-                    if (isNaN(songYear) || songYear < selectedMinYear || songYear > selectedMaxYear) {
-                        return false;
-                    }
-
-                    // 2. Filtrar por Playlists
                     const songPlaylists = Array.isArray(song.playlists)
                         ? song.playlists
                         : [song.playlists];
@@ -864,80 +957,63 @@
                 }
             }
 
-            // B) CONFIGURACIÓN DEL SLIDER DUAL Y AÑOS
-            const sliderMin = document.getElementById('slider-year-min');
-            const sliderMax = document.getElementById('slider-year-max');
-            const labelMin = document.getElementById('year-min-label');
-            const labelMax = document.getElementById('year-max-label');
-            const rangeFill = document.getElementById('slider-range-fill');
+            // B) CONFIGURACIÓN DEL SELECTOR DE EPOCAS
 
-            // 1. Obtener los años límites de la base de datos
-            const allYears = musicDatabase
-                .map(s => parseInt(s.year))
-                .filter(y => !isNaN(y));
+            // Definición de los rangos de cada época
+            const ERA_RANGES = {
+                vinilo: { min: 0, max: 1984 },
+                cd: { min: 1985, max: 2004 },
+                streaming: { min: 2005, max: 9999 }
+            };
 
-            const absoluteMinYear = allYears.length > 0 ? Math.min(...allYears) : 1950;
-            const absoluteMaxYear = allYears.length > 0 ? Math.max(...allYears) : 2024;
+            const eraChips = document.querySelectorAll('#era-chips .chip');
+            const savedEras = JSON.parse(localStorage.getItem('cronotunes_dj_eras'));
+            let selectedEras = savedEras || ['vinilo', 'cd', 'streaming'];
 
-            // 2. Cargar años guardados en localStorage (o los límites por defecto)
-            const savedMinYear = parseInt(localStorage.getItem('cronotunes_dj_min_year'));
-            const savedMaxYear = parseInt(localStorage.getItem('cronotunes_dj_max_year'));
-
-            let selectedMinYear = !isNaN(savedMinYear) ? Math.max(savedMinYear, absoluteMinYear) : absoluteMinYear;
-            let selectedMaxYear = !isNaN(savedMaxYear) ? Math.min(savedMaxYear, absoluteMaxYear) : absoluteMaxYear;
-
-            // 3. Asignar atributos y valores a los inputs
-            sliderMin.setAttribute('min', absoluteMinYear);
-            sliderMin.setAttribute('max', absoluteMaxYear);
-            sliderMin.value = selectedMinYear;
-
-            sliderMax.setAttribute('min', absoluteMinYear);
-            sliderMax.setAttribute('max', absoluteMaxYear);
-            sliderMax.value = selectedMaxYear;
-
-            function updateYearFilter(e) {
-                let minVal = parseInt(sliderMin.value);
-                let maxVal = parseInt(sliderMax.value);
-
-                // Evitar que las dos bolas se crucen
-                if (minVal > maxVal) {
-                    if (e && e.target === sliderMin) {
-                        sliderMin.value = maxVal;
-                        minVal = maxVal;
-                    } else {
-                        sliderMax.value = minVal;
-                        maxVal = minVal;
-                    }
+            // Aplicar estado visual inicial a los botones de época
+            eraChips.forEach(chip => {
+                const era = chip.dataset.era;
+                if (selectedEras.includes(era)) {
+                    chip.classList.add('active');
+                } else {
+                    chip.classList.remove('active');
                 }
+            });
 
-                selectedMinYear = minVal;
-                selectedMaxYear = maxVal;
-
-                // Guardar los años en localStorage
-                localStorage.setItem('cronotunes_dj_min_year', selectedMinYear);
-                localStorage.setItem('cronotunes_dj_max_year', selectedMaxYear);
-
-                // Actualizar etiquetas en pantalla
-                if (labelMin) labelMin.textContent = selectedMinYear;
-                if (labelMax) labelMax.textContent = selectedMaxYear;
-
-                // Calcular el porcentaje de relleno de la barra
-                const rangeTotal = absoluteMaxYear - absoluteMinYear;
-                if (rangeTotal > 0 && rangeFill) {
-                    const leftPercent = ((selectedMinYear - absoluteMinYear) / rangeTotal) * 100;
-                    const rightPercent = 100 - (((selectedMaxYear - absoluteMinYear) / rangeTotal) * 100);
-
-                    rangeFill.style.left = `${leftPercent}%`;
-                    rangeFill.style.right = `${rightPercent}%`;
-                }
-
-                // Actualizar el número de canciones
-                updateAvailableSongsCount();
+            function saveErasState() {
+                localStorage.setItem('cronotunes_dj_eras', JSON.stringify(selectedEras));
             }
 
-            // Escuchar cambios en los sliders
-            sliderMin.addEventListener('input', updateYearFilter);
-            sliderMax.addEventListener('input', updateYearFilter);
+            // Función auxiliar para comprobar si un año entra en alguna época activa
+            function isSongInSelectedEras(year) {
+                const songYear = parseInt(year);
+                if (isNaN(songYear)) return false;
+
+                return selectedEras.some(eraKey => {
+                    const range = ERA_RANGES[eraKey];
+                    return range && songYear >= range.min && songYear <= range.max;
+                });
+            }
+
+            // Escuchar clics en las épocas (impidiendo desmarcar todas)
+            eraChips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const era = chip.dataset.era;
+
+                    if (chip.classList.contains('active')) {
+                        if (selectedEras.length > 1) {
+                            chip.classList.remove('active');
+                            selectedEras = selectedEras.filter(e => e !== era);
+                        }
+                    } else {
+                        chip.classList.add('active');
+                        selectedEras.push(era);
+                    }
+
+                    saveErasState();
+                    updateAvailableSongsCount();
+                });
+            });
 
             // Escuchar cambios en los chips de playlist
             playlistChips.forEach(chip => {
@@ -962,20 +1038,83 @@
             });
 
             // Actualización inicial
-            updateYearFilter();
+            updateAvailableSongsCount();
+
+            // C) LÍMITE DE CANCIONES POR AÑO
+            const maxPerYearSlider = document.getElementById('max-per-year-slider');
+            const maxPerYearLabel = document.getElementById('max-per-year-label');
+
+            let maxPerYear = parseInt(localStorage.getItem('cronotunes_dj_max_per_year'));
+            if (isNaN(maxPerYear)) maxPerYear = 0;
+
+            maxPerYearSlider.value = maxPerYear;
+
+            function updateMaxPerYearUI() {
+                maxPerYearLabel.textContent = maxPerYear === 0
+                    ? 'Sin límite'
+                    : `Máx. ${maxPerYear}`;
+            }
+
+            maxPerYearSlider.addEventListener('input', () => {
+                maxPerYear = parseInt(maxPerYearSlider.value);
+                localStorage.setItem('cronotunes_dj_max_per_year', maxPerYear);
+                updateMaxPerYearUI();
+            });
+
+            updateMaxPerYearUI();
+
+            let djSessionHistory = []; // Guarda las canciones que han salido en esta sesión
+            let djHistoryIndex = -1;   // Posición actual dentro del historial
+
+            function renderDjSong(song) {
+                displayIdDj.textContent = song.id;
+                displayYearDj.textContent = song.year;
+
+                playerDivDj.innerHTML = `
+                    <iframe src="https://open.spotify.com/embed/track/${song.spotifyId}?utm_source=generator&theme=0"
+                        width="100%" height="152" frameBorder="0"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        style="border-radius: 18px;"></iframe>`;
+
+                playerWrapperDj.classList.remove('opacity-0', 'translate-y-4');
+                playerWrapperDj.classList.add('opacity-100', 'translate-y-0');
+
+                // Habilitar "Anterior" solo si hay al menos una canción previa
+                btnPrevDj.disabled = djHistoryIndex <= 0;
+
+                // Cambiar el texto del botón principal según si estamos revisando el pasado o en el presente
+                btnDrawDj.textContent = djHistoryIndex < djSessionHistory.length - 1
+                    ? "Siguiente en historial ⏭️"
+                    : "Siguiente Canción ⏭️";
+            }
+
+            // Botón Anterior: retrocede sin alterar localStorage ni el contador de años
+            btnPrevDj.addEventListener('click', () => {
+                if (djHistoryIndex > 0) {
+                    djHistoryIndex--;
+                    renderDjSong(djSessionHistory[djHistoryIndex]);
+                }
+            });
 
             btnDrawDj.addEventListener('click', () => {
+                // Si el DJ volvió atrás, primero avanzamos por el historial sin sacar canción nueva
+                if (djHistoryIndex < djSessionHistory.length - 1) {
+                    djHistoryIndex++;
+                    renderDjSong(djSessionHistory[djHistoryIndex]);
+                    return;
+                }
+
                 // 1. Obtener la lista de IDs ya usados del localStorage
                 let usedIds = JSON.parse(localStorage.getItem('cronotunes_used_songs')) || [];
+                let usedYears = JSON.parse(localStorage.getItem('cronotunes_used_years')) || {};
 
-                // 1. FILTRAR POR PLAYLIST y AÑO PRIMERO
+                // 2. Filtrar el pool por época y playlists activas
                 let pool = musicDatabase.filter(song => {
                     // Si la canción no tiene playlists definidas, no entra en el bombo
                     if (!song.playlists) return false;
 
                     // A) Filtro de Año
-                    const songYear = parseInt(song.year);
-                    if (isNaN(songYear) || songYear < selectedMinYear || songYear > selectedMaxYear) {
+                    if (!isSongInSelectedEras(song.year)) {
                         return false;
                     }
 
@@ -989,83 +1128,235 @@
                     return songPlaylists.some(p => selectedPlaylists.includes(p));
                 });
 
-                // 2. Filtrar la base de datos para obtener SOLO las que no se han usado
-                const availableSongs = pool.filter(song => !usedIds.includes(song.id));
+                // 3. Filtrar las que NO se han usado
+                let availableSongs = pool.filter(song => !usedIds.includes(song.id));
 
-                // 3. Si no quedan canciones, avisar y resetear
+                // 4. Si hay límite por año (maxPerYear > 0), descartar las que ya lo superaron
+                //    (sin marcarlas como usadas)
+                if (maxPerYear > 0) {
+                    availableSongs = availableSongs.filter(song => {
+                        const count = usedYears[song.year] || 0;
+                        return count < maxPerYear;
+                    });
+                }
+
+                // 5. Si no quedan canciones válidas, avisar y reiniciar solo esta selección
                 if (availableSongs.length === 0) {
-                    alert(`¡Se han terminado las canciones de la playlist: ${selectedPlaylists} Reiniciando historial de esta lista...`);
+                    const reason = maxPerYear > 0
+                        ? `o todos sus años han alcanzado el límite de ${maxPerYear}`
+                        : '';
+                    alert(`¡Se han terminado las canciones disponibles para ${selectedPlaylists.join(', ')} ${reason}! Reiniciando historial...`);
 
-                    // Limpiamos solo los IDs que pertenecen a esta playlist para no borrar el historial de otras
                     const poolIds = pool.map(s => s.id);
                     usedIds = usedIds.filter(id => !poolIds.includes(id));
 
-                    localStorage.setItem('cronotunes_used_songs', JSON.stringify(usedIds));
+                    // Restamos de usedYears las canciones de este pool que se están reiniciando
+                    pool.forEach(s => {
+                        if (usedYears[s.year]) {
+                            usedYears[s.year] = Math.max(0, usedYears[s.year] - 1);
+                            if (usedYears[s.year] === 0) delete usedYears[s.year];
+                        }
+                    });
 
-                    // Ahora las disponibles son todas las de la playlist seleccionada
+                    localStorage.setItem('cronotunes_used_songs', JSON.stringify(usedIds));
+                    localStorage.setItem('cronotunes_used_years', JSON.stringify(usedYears));
+
                     availableSongs = pool;
                 }
 
-                // 4. Elegir una canción aleatoria de las DISPONIBLES
+                // 6. Elegir canción aleatoria de las que SÍ cumplen el límite
                 const randomSong = availableSongs[Math.floor(Math.random() * availableSongs.length)];
-
                 console.log(randomSong)
 
-                // 5. REGISTRAR EL ID: Guardamos el ID de la canción que acabamos de elegir
+                // 7. Guardar ID usado y sumar +1 al contador de su año
                 usedIds.push(randomSong.id);
+                usedYears[randomSong.year] = (usedYears[randomSong.year] || 0) + 1;
+
                 localStorage.setItem('cronotunes_used_songs', JSON.stringify(usedIds));
+                localStorage.setItem('cronotunes_used_years', JSON.stringify(usedYears));
 
-                // 6. ACTUALIZAR LA INTERFAZ
-                // Mostramos el ID de juego (ej: "A1")
-                displayIdDj.textContent = randomSong.id;
-                displayYearDj.textContent = randomSong.year;
-
-                // Inyectamos el reproductor de la misma canción (usando su spotifyId)
-                playerDivDj.innerHTML = `
-        <iframe src="https://open.spotify.com/embed/track/${randomSong.spotifyId}?utm_source=generator&theme=0" 
-            width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
-            style="border-radius: 18px;"></iframe>`;
-
-                playerWrapperDj.classList.remove('opacity-0', 'translate-y-4');
-                playerWrapperDj.classList.add('opacity-100', 'translate-y-0');
-
-                btnDrawDj.textContent = "Siguiente Canción ⏭️";
+                // 8. Guardar en historial de sesión y renderizar
+                djSessionHistory.push(randomSong);
+                djHistoryIndex = djSessionHistory.length - 1;
+                renderDjSong(randomSong);
             });
 
 
 
             // 6. DRAG & DROP Y CARGA INICIAL
-            timeline.addEventListener('dragover', e => {
-                e.preventDefault();
-                const dragging = document.querySelector('.dragging');
-                if (!dragging) return;
+            const timelineScrollWrapper = document.getElementById('timeline-scroll-wrapper');
+            const playerHint = document.getElementById('player-hint');
 
-                // AUTO-SCROLL: Si arrastramos cerca de los bordes del timeline, que se mueva solo
-                const scrollThreshold = 100;
-                const scrollSpeed = 2;
-                const rect = timeline.parentElement.getBoundingClientRect();
+            // Variables para Pointer Events y auto-scroll
+            let isDraggingPointer = false;
+            let dragGhost = null;
+            let autoScrollInterval = null;
+            let pointerClientX = 0;
 
-                if (e.clientX > rect.right - scrollThreshold) {
-                    timeline.parentElement.scrollLeft += scrollSpeed;
-                } else if (e.clientX < rect.left + scrollThreshold) {
-                    timeline.parentElement.scrollLeft -= scrollSpeed;
+            // Elimina todos los huecos "+" del timeline
+            function removeDropSlots() {
+                timeline.querySelectorAll('.drop-slot').forEach(el => el.remove());
+            }
+
+            // Crea los huecos "+" antes, entre y después de cada carta revelada
+            function renderDropSlots() {
+                removeDropSlots();
+                if (!currentPendingCard) return;
+
+                const revealedCards = [...timeline.querySelectorAll('.card:not(.pending)')];
+                if (revealedCards.length === 0) return;
+
+                const createSlot = (beforeCard) => {
+                    const slot = document.createElement('button');
+                    slot.type = 'button';
+                    slot.className = 'drop-slot';
+                    slot.title = 'Colocar aquí';
+                    slot.textContent = '+';
+                    slot.addEventListener('click', () => {
+                        if (!currentPendingCard) return;
+                        placePendingCard(beforeCard);
+                    });
+                    return slot;
+                };
+
+                // Insertar un "+" antes de cada carta revelada, EXCEPTO si justo ahí ya está la carta pendiente
+                revealedCards.forEach(card => {
+                    if (card.previousElementSibling !== currentPendingCard) {
+                        timeline.insertBefore(createSlot(card), card);
+                    }
+                });
+
+                // Y un "+" al final, EXCEPTO si la carta pendiente ya está la última
+                if (timeline.lastElementChild !== currentPendingCard) {
+                    timeline.appendChild(createSlot(null));
                 }
+            }
 
-                const draggableElements = [...timeline.querySelectorAll('.card:not(.dragging)')];
-                const afterElement = draggableElements.reduce((closest, child) => {
-                    const box = child.getBoundingClientRect();
-                    const offset = e.clientX - box.left - box.width / 2;
-                    if (offset < 0 && offset > closest.offset) return { offset, element: child };
-                    return closest;
-                }, { offset: Number.NEGATIVE_INFINITY }).element;
+            // Coloca la carta pendiente en la posición elegida y limpia los "+"
+            function placePendingCard(beforeCard) {
+                if (!currentPendingCard) return;
+                if (beforeCard) {
+                    timeline.insertBefore(currentPendingCard, beforeCard);
+                } else {
+                    timeline.appendChild(currentPendingCard);
+                }
+                removeDropSlots();
+                if (playerHint) {
+                    playerHint.textContent = "Pulsa Confirmar o arrastra de nuevo para ajustar";
+                }
+                // Vuelve a mostrar los "+" si el usuario vuelve a arrastrarla
+                renderDropSlots();
+                // Desplaza suavemente para ver la carta colocada
+                currentPendingCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
 
-                if (!afterElement) timeline.appendChild(dragging);
-                else timeline.insertBefore(dragging, afterElement);
-            });
+            // Encuentra el hueco "+" o carta más cercana a la coordenada X del dedo/ratón
+            function getInsertTarget(clientX) {
+                const cards = [...timeline.querySelectorAll('.card:not(.pending)')];
+                for (const card of cards) {
+                    const rect = card.getBoundingClientRect();
+                    const center = rect.left + rect.width / 2;
+                    if (clientX < center) return card;
+                }
+                return null; // Final de la línea
+            }
 
-            timeline.addEventListener('drop', () => {
-                setTimeout(saveGameState, 50);
-            });
+            // Auto-scroll continuo mientras el dedo/ratón está cerca de los bordes
+            function startAutoScroll() {
+                stopAutoScroll();
+                autoScrollInterval = setInterval(() => {
+                    if (!isDraggingPointer) return;
+                    const rect = timelineScrollWrapper.getBoundingClientRect();
+                    const edge = 70; // píxeles sensibles desde el borde
+                    const speed = 10;
+
+                    if (pointerClientX < rect.left + edge) {
+                        timelineScrollWrapper.scrollLeft -= speed;
+                    } else if (pointerClientX > rect.right - edge) {
+                        timelineScrollWrapper.scrollLeft += speed;
+                    }
+                }, 16);
+            }
+
+            function stopAutoScroll() {
+                if (autoScrollInterval) {
+                    clearInterval(autoScrollInterval);
+                    autoScrollInterval = null;
+                }
+            }
+
+            // Actualiza createCard para usar Pointer Events en vez de draggable HTML5
+            function createCard(song, isRevealed) {
+                const card = document.createElement('div');
+                card.className = 'card shadow-xl';
+                card.dataset.year = song.year;
+                card.dataset.songId = song.id;
+
+                if (isRevealed) {
+                    revealCard(card, song);
+                } else {
+                    card.innerHTML = `<span class="card-unknown">?</span>`;
+                    card.classList.add('pending');
+                    card.draggable = false; // Desactivamos el drag nativo
+
+                    card.addEventListener('pointerdown', (e) => {
+                        if (e.button !== 0 && e.pointerType === 'mouse') return;
+                        isDraggingPointer = true;
+                        pointerClientX = e.clientX;
+                        card.setPointerCapture(e.pointerId);
+                        card.classList.add('dragging');
+
+                        // Creamos un clon visual flotante que sigue el dedo/ratón
+                        dragGhost = card.cloneNode(true);
+                        dragGhost.classList.add('drag-ghost');
+                        dragGhost.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%) scale(1.06) rotate(2deg)`;
+                        document.body.appendChild(dragGhost);
+
+                        renderDropSlots();
+                        startAutoScroll();
+                    });
+
+                    card.addEventListener('pointermove', (e) => {
+                        if (!isDraggingPointer || !dragGhost) return;
+                        pointerClientX = e.clientX;
+                        dragGhost.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%) scale(1.06) rotate(2deg)`;
+
+                        // Resaltar visualmente el hueco donde caería
+                        const target = getInsertTarget(e.clientX);
+                        timeline.querySelectorAll('.drop-slot').forEach(slot => slot.classList.remove('highlight'));
+                        if (target && target.previousElementSibling?.classList.contains('drop-slot')) {
+                            target.previousElementSibling.classList.add('highlight');
+                        } else if (!target) {
+                            const slots = timeline.querySelectorAll('.drop-slot');
+                            if (slots.length) slots[slots.length - 1].classList.add('highlight');
+                        }
+                    });
+
+                    const endDrag = (e) => {
+                        if (!isDraggingPointer) return;
+                        isDraggingPointer = false;
+                        stopAutoScroll();
+                        card.classList.remove('dragging');
+                        if (dragGhost) {
+                            dragGhost.remove();
+                            dragGhost = null;
+                        }
+
+                        // Comprobamos si se soltó sobre la zona del timeline
+                        const rect = timelineScrollWrapper.getBoundingClientRect();
+                        const droppedInTimeline = e.clientY >= rect.top - 40 && e.clientY <= rect.bottom + 40;
+
+                        if (droppedInTimeline) {
+                            const target = getInsertTarget(e.clientX);
+                            placePendingCard(target);
+                        }
+                    };
+
+                    card.addEventListener('pointerup', endDrag);
+                    card.addEventListener('pointercancel', endDrag);
+                }
+                return card;
+            }
 
             // EJECUCIÓN INICIAL
             loadGameState();
