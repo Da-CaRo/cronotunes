@@ -256,7 +256,7 @@ export const musicDatabase = [
         spotifyId: "5oQadhkuEdEhtdVn0QceyZ",
         title: "Se fué",
         artist: "Laura Pausini",
-        year: "1993",
+        year: "1994",
         playlists: [
             "original",
             "spotify_spain"
@@ -4426,7 +4426,7 @@ export const musicDatabase = [
         spotifyId: "4hfIVhq0F0zFUcrbecsYmo",
         title: "Let's Get It Started",
         artist: "Black Eyed Peas",
-        year: "2004",
+        year: "2003",
         playlists: [
             "bingo",
             "espanatv"
@@ -8035,7 +8035,7 @@ export const musicDatabase = [
     {
         id: 771,
         spotifyId: "2yAVzRiEQooPEJ9SYx11L3",
-        title: "Blue (Da Ba Dee) - Gabry Ponte Ice Pop Radio",
+        title: "Blue (Da Ba Dee)",
         artist: "Eiffel 65;Gabry Ponte",
         year: "1998",
         playlists: [
