@@ -120,7 +120,8 @@ export const musicDatabase = [
         year: "1989",
         playlists: [
             "original",
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -151,7 +152,8 @@ export const musicDatabase = [
         year: "1991",
         playlists: [
             "original",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -163,7 +165,8 @@ export const musicDatabase = [
         playlists: [
             "original",
             "spotify_spain",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -253,7 +256,7 @@ export const musicDatabase = [
         spotifyId: "5oQadhkuEdEhtdVn0QceyZ",
         title: "Se fué",
         artist: "Laura Pausini",
-        year: "1993",
+        year: "1994",
         playlists: [
             "original",
             "spotify_spain"
@@ -267,7 +270,8 @@ export const musicDatabase = [
         year: "1995",
         playlists: [
             "original",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -499,7 +503,8 @@ export const musicDatabase = [
         year: "1997",
         playlists: [
             "original",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -520,7 +525,8 @@ export const musicDatabase = [
         year: "2005",
         playlists: [
             "original",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -1220,7 +1226,8 @@ export const musicDatabase = [
         year: "2004",
         playlists: [
             "original",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -1346,7 +1353,8 @@ export const musicDatabase = [
         artist: "Bon Jovi",
         year: "2000",
         playlists: [
-            "original"
+            "original",
+            "espanatv"
         ]
     },
     {
@@ -1493,7 +1501,8 @@ export const musicDatabase = [
         year: "1999",
         playlists: [
             "original",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -1564,7 +1573,8 @@ export const musicDatabase = [
         artist: "Marc Anthony",
         year: "2013",
         playlists: [
-            "original"
+            "original",
+            "espanatv"
         ]
     },
     {
@@ -1586,7 +1596,8 @@ export const musicDatabase = [
         playlists: [
             "original",
             "espanol100",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -1638,7 +1649,8 @@ export const musicDatabase = [
         year: "1997",
         playlists: [
             "original",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -1700,7 +1712,8 @@ export const musicDatabase = [
         year: "1985",
         playlists: [
             "original",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -1774,7 +1787,8 @@ export const musicDatabase = [
         year: "2012",
         playlists: [
             "original",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -1856,7 +1870,8 @@ export const musicDatabase = [
         artist: "Cher",
         year: "1998",
         playlists: [
-            "original"
+            "original",
+            "espanatv"
         ]
     },
     {
@@ -1991,7 +2006,8 @@ export const musicDatabase = [
         year: "1995",
         playlists: [
             "original",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -2108,7 +2124,8 @@ export const musicDatabase = [
         year: "1983",
         playlists: [
             "original",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -2171,7 +2188,8 @@ export const musicDatabase = [
         playlists: [
             "original",
             "spotify_spain",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -2257,7 +2275,8 @@ export const musicDatabase = [
         year: "1988",
         playlists: [
             "original",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -2350,7 +2369,8 @@ export const musicDatabase = [
         artist: "Raul",
         year: "2000",
         playlists: [
-            "original"
+            "original",
+            "espanatv"
         ]
     },
     {
@@ -2473,7 +2493,8 @@ export const musicDatabase = [
         year: "1980",
         playlists: [
             "original",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -2566,7 +2587,8 @@ export const musicDatabase = [
         year: "2006",
         playlists: [
             "original",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -2668,7 +2690,8 @@ export const musicDatabase = [
         artist: "Los Rodriguez",
         year: "1993",
         playlists: [
-            "original"
+            "original",
+            "espanatv"
         ]
     },
     {
@@ -2688,7 +2711,8 @@ export const musicDatabase = [
         artist: "The Rolling Stones",
         year: "1981",
         playlists: [
-            "original"
+            "original",
+            "espanatv"
         ]
     },
     {
@@ -2832,7 +2856,8 @@ export const musicDatabase = [
         year: "1981",
         playlists: [
             "original",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -2865,7 +2890,8 @@ export const musicDatabase = [
         artist: "Gloria Gaynor",
         year: "1978",
         playlists: [
-            "original"
+            "original",
+            "espanatv"
         ]
     },
     {
@@ -3063,7 +3089,8 @@ export const musicDatabase = [
         year: "2011",
         playlists: [
             "original",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -3403,7 +3430,8 @@ export const musicDatabase = [
         playlists: [
             "bingo",
             "spotify_spain",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -4055,7 +4083,8 @@ export const musicDatabase = [
         artist: "ABBA",
         year: "1979",
         playlists: [
-            "bingo"
+            "bingo",
+            "espanatv"
         ]
     },
     {
@@ -4181,7 +4210,8 @@ export const musicDatabase = [
         artist: "Olivia Rodrigo",
         year: "2021",
         playlists: [
-            "bingo"
+            "bingo",
+            "espanatv"
         ]
     },
     {
@@ -4315,7 +4345,8 @@ export const musicDatabase = [
         playlists: [
             "bingo",
             "espanol100",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -4395,9 +4426,10 @@ export const musicDatabase = [
         spotifyId: "4hfIVhq0F0zFUcrbecsYmo",
         title: "Let's Get It Started",
         artist: "Black Eyed Peas",
-        year: "2004",
+        year: "2003",
         playlists: [
-            "bingo"
+            "bingo",
+            "espanatv"
         ]
     },
     {
@@ -4632,7 +4664,8 @@ export const musicDatabase = [
         year: "2001",
         playlists: [
             "bingo",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -4662,7 +4695,8 @@ export const musicDatabase = [
         artist: "P!nk",
         year: "2008",
         playlists: [
-            "bingo"
+            "bingo",
+            "espanatv"
         ]
     },
     {
@@ -4935,7 +4969,8 @@ export const musicDatabase = [
         year: "1987",
         playlists: [
             "bingo",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -4975,7 +5010,8 @@ export const musicDatabase = [
         artist: "Metallica",
         year: "1991",
         playlists: [
-            "bingo"
+            "bingo",
+            "espanatv"
         ]
     },
     {
@@ -4996,7 +5032,8 @@ export const musicDatabase = [
         artist: "The Corrs",
         year: "2000",
         playlists: [
-            "bingo"
+            "bingo",
+            "espanatv"
         ]
     },
     {
@@ -5585,7 +5622,8 @@ export const musicDatabase = [
         artist: "One Direction",
         year: "2013",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -5741,7 +5779,8 @@ export const musicDatabase = [
         artist: "Eurythmics;Annie Lennox;Dave Stewart",
         year: "1983",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -5843,7 +5882,8 @@ export const musicDatabase = [
         artist: "Vengaboys",
         year: "1998",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -6169,7 +6209,8 @@ export const musicDatabase = [
         playlists: [
             "temazos",
             "spotify_spain",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -6335,7 +6376,8 @@ export const musicDatabase = [
         artist: "Luis Miguel",
         year: "1993",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -6539,7 +6581,8 @@ export const musicDatabase = [
         artist: "Lola Indigo",
         year: "2018",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -6809,7 +6852,8 @@ export const musicDatabase = [
         artist: "USHER;Lil Jon;Ludacris",
         year: "2004",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -6881,7 +6925,8 @@ export const musicDatabase = [
         artist: "Avril Lavigne",
         year: "2002",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -7244,7 +7289,8 @@ export const musicDatabase = [
         artist: "María Isabel",
         year: "2004",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -7276,7 +7322,8 @@ export const musicDatabase = [
         artist: "Miami Sound Machine",
         year: "1985",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -7327,7 +7374,8 @@ export const musicDatabase = [
         year: "2001",
         playlists: [
             "temazos",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -7412,7 +7460,8 @@ export const musicDatabase = [
         year: "1996",
         playlists: [
             "temazos",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -7453,7 +7502,8 @@ export const musicDatabase = [
         artist: "Green Day",
         year: "1994",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -7514,7 +7564,8 @@ export const musicDatabase = [
         artist: "Jessie J;B.o.B",
         year: "2011",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -7687,7 +7738,8 @@ export const musicDatabase = [
         artist: "Wham!",
         year: "1984",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -7851,7 +7903,8 @@ export const musicDatabase = [
         playlists: [
             "temazos",
             "spotify_spain",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -7903,7 +7956,8 @@ export const musicDatabase = [
         artist: "The Killers",
         year: "2008",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -7981,7 +8035,7 @@ export const musicDatabase = [
     {
         id: 771,
         spotifyId: "2yAVzRiEQooPEJ9SYx11L3",
-        title: "Blue (Da Ba Dee) - Gabry Ponte Ice Pop Radio",
+        title: "Blue (Da Ba Dee)",
         artist: "Eiffel 65;Gabry Ponte",
         year: "1998",
         playlists: [
@@ -8190,7 +8244,8 @@ export const musicDatabase = [
         artist: "Gnarls Barkley;CeeLo Green;Danger Mouse",
         year: "2006",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -8254,7 +8309,8 @@ export const musicDatabase = [
         playlists: [
             "temazos",
             "spotify_spain",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -8615,7 +8671,8 @@ export const musicDatabase = [
         artist: "Rihanna;JAY-Z",
         year: "2007",
         playlists: [
-            "temazos"
+            "temazos",
+            "espanatv"
         ]
     },
     {
@@ -9133,7 +9190,8 @@ export const musicDatabase = [
         artist: "Raffaella Carrà",
         year: "1977",
         playlists: [
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -9306,7 +9364,8 @@ export const musicDatabase = [
         artist: "Massiel",
         year: "1981",
         playlists: [
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -9388,7 +9447,8 @@ export const musicDatabase = [
         artist: "The Clash",
         year: "1982",
         playlists: [
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -9766,7 +9826,8 @@ export const musicDatabase = [
         artist: "The Kinks",
         year: "1964",
         playlists: [
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -9948,7 +10009,8 @@ export const musicDatabase = [
         artist: "Fórmula Abierta",
         year: "2002",
         playlists: [
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -10718,7 +10780,8 @@ export const musicDatabase = [
         artist: "Britney Spears",
         year: "1998",
         playlists: [
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -10882,7 +10945,8 @@ export const musicDatabase = [
         year: "2003",
         playlists: [
             "summer",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -11057,7 +11121,8 @@ export const musicDatabase = [
         artist: "Stromae",
         year: "2009",
         playlists: [
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -11108,7 +11173,8 @@ export const musicDatabase = [
         year: "2023",
         playlists: [
             "summer",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -11200,7 +11266,8 @@ export const musicDatabase = [
         artist: "Bellini",
         year: "1997",
         playlists: [
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -11424,7 +11491,8 @@ export const musicDatabase = [
         artist: "Earth, Wind & Fire",
         year: "1978",
         playlists: [
-            "summer"
+            "summer",
+            "espanatv"
         ]
     },
     {
@@ -12803,7 +12871,8 @@ export const musicDatabase = [
         artist: "Los Toreros Muertos",
         year: "1986",
         playlists: [
-            "espanol100"
+            "espanol100",
+            "espanatv"
         ]
     },
     {
@@ -13057,7 +13126,8 @@ export const musicDatabase = [
         artist: "Kiko Veneno",
         year: "1992",
         playlists: [
-            "espanol100"
+            "espanol100",
+            "espanatv"
         ]
     },
     {
@@ -13214,7 +13284,8 @@ export const musicDatabase = [
         year: "1994",
         playlists: [
             "espanol100",
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -13341,7 +13412,8 @@ export const musicDatabase = [
         playlists: [
             "espanol100",
             "spotify_spain",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -13875,7 +13947,8 @@ export const musicDatabase = [
         artist: "El Koala",
         year: "2006",
         playlists: [
-            "espanol100"
+            "espanol100",
+            "espanatv"
         ]
     },
     {
@@ -14199,7 +14272,8 @@ export const musicDatabase = [
         artist: "Joey Montana",
         year: "2015",
         playlists: [
-            "espanol100"
+            "espanol100",
+            "espanatv"
         ]
     },
     {
@@ -14310,7 +14384,8 @@ export const musicDatabase = [
         artist: "Becky G;NATTI NATASHA",
         year: "2018",
         playlists: [
-            "espanol100"
+            "espanol100",
+            "espanatv"
         ]
     },
     {
@@ -17753,7 +17828,8 @@ export const musicDatabase = [
         artist: "Concha Velasco",
         year: "1965",
         playlists: [
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -19198,7 +19274,8 @@ export const musicDatabase = [
         artist: "La Oreja de Van Gogh",
         year: "1998",
         playlists: [
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -19423,7 +19500,8 @@ export const musicDatabase = [
         year: "1990",
         playlists: [
             "spotify_spain",
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -20089,7 +20167,8 @@ export const musicDatabase = [
         artist: "Pastora Soler",
         year: "2012",
         playlists: [
-            "spotify_spain"
+            "spotify_spain",
+            "espanatv"
         ]
     },
     {
@@ -20592,7 +20671,8 @@ export const musicDatabase = [
         artist: "Anastacia",
         year: "2004",
         playlists: [
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -21565,7 +21645,8 @@ export const musicDatabase = [
         artist: "Jennifer Lopez, Pitbull",
         year: "2011",
         playlists: [
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -21645,7 +21726,8 @@ export const musicDatabase = [
         artist: "Ole Ole",
         year: "1990",
         playlists: [
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -21705,7 +21787,8 @@ export const musicDatabase = [
         artist: "Whitney Houston",
         year: "1992",
         playlists: [
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -21806,7 +21889,8 @@ export const musicDatabase = [
         artist: "Aitana",
         year: "2025",
         playlists: [
-            "los40"
+            "los40",
+            "espanatv"
         ]
     },
     {
@@ -24987,7 +25071,8 @@ export const musicDatabase = [
         artist: "Dani Fernández",
         year: "2024",
         playlists: [
-            "batalla"
+            "batalla",
+            "espanatv"
         ]
     },
     {
@@ -25477,7 +25562,8 @@ export const musicDatabase = [
         artist: "Bob Sinclar, Gary Pine",
         year: "2005",
         playlists: [
-            "batalla"
+            "batalla",
+            "espanatv"
         ]
     },
     {
@@ -25718,6 +25804,156 @@ export const musicDatabase = [
         year: "2006",
         playlists: [
             "batalla"
+        ]
+    },
+    {
+        id: 2519,
+        spotifyId: "6ECp64rv50XVz93WvxXMGF",
+        title: "This Love",
+        artist: "Maroon 5",
+        year: "2002",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2520,
+        spotifyId: "3QxKpdTB8ZSFn8MGeCCpsQ",
+        title: "Crazy",
+        artist: "Aerosmith",
+        year: "1993",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2521,
+        spotifyId: "1DoK3CdipMjplLk5LXUdcp",
+        title: "Mi Gente",
+        artist: "J Balvin, Willy William, Beyoncé",
+        year: "2017",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2522,
+        spotifyId: "3Iw4UVS7fo2TdD6Spmgqaj",
+        title: "Mentirosa",
+        artist: "Rafaga",
+        year: "1999",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2523,
+        spotifyId: "4GHk8YtewHGbk6HsVJ0mcT",
+        title: "The Show Must Go On",
+        artist: "Queen",
+        year: "1991",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2524,
+        spotifyId: "7MmG8p0F9N3C4AXdK6o6Eb",
+        title: "Outside",
+        artist: "Calvin Harris, Ellie Goulding",
+        year: "2014",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2525,
+        spotifyId: "2v7ywbUzCgcVohHaKUcacV",
+        title: "Like a Prayer",
+        artist: "Madonna",
+        year: "1989",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2526,
+        spotifyId: "2VxeLyX666F8uXCJ0dZF8B",
+        title: "Shallow",
+        artist: "Lady Gaga, Bradley Cooper",
+        year: "2018",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2527,
+        spotifyId: "0Bo5fjMtTfCD8vHGebivqc",
+        title: "Axel F",
+        artist: "Crazy Frog",
+        year: "2005",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2528,
+        spotifyId: "4Xtlw8oXkIOvzV7crUBKeZ",
+        title: "Rompe",
+        artist: "Daddy Yankee",
+        year: "2005",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2529,
+        spotifyId: "47Slg6LuqLaX0VodpSCvPt",
+        title: "Just the Way You Are",
+        artist: "Bruno Mars",
+        year: "2010",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2530,
+        spotifyId: "6LU8uRM2fPgaHKD18I0Azk",
+        title: "Se fué",
+        artist: "Laura Pausini",
+        year: "1994",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2531,
+        spotifyId: "5M830cD7MNeiiwIGHzH9TV",
+        title: "Bailando",
+        artist: "Enrique Iglesias, Descemer Bueno, Gente De Zona",
+        year: "2014",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2532,
+        spotifyId: "1dgFSrqG37FpmlZCmlKmP7",
+        title: "Ahí Estás Tú",
+        artist: "Chambao",
+        year: "2002",
+        playlists: [
+            "espanatv"
+        ]
+    },
+    {
+        id: 2533,
+        spotifyId: "1xk2Z84gbcn4tPXiiutxzS",
+        title: "City Of Stars - From \"La La Land\" Soundtrack",
+        artist: "Ryan Gosling, Emma Stone",
+        year: "2016",
+        playlists: [
+            "espanatv"
         ]
     }
 ]
